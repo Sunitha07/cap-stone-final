@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: rag-app
+  labels:
+    app: rag-app
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: rag-app
+
+  template:
+    metadata:
+      labels:
+        app: rag-app
+
+    spec:
+      containers:
+        - name: rag-app
+
+          image: sunithaa14/enterprise-financial-rag:latest
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8501
+
+          envFrom:
+            - configMapRef:
+                name: rag-config
+
+            - secretRef:
+                name: rag-secret
+
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8501
+            initialDelaySeconds: 20
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8501
+            initialDelaySeconds: 30
+            periodSeconds: 20
